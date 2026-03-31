@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}To-Dos - Family Meeting Manager{% endblock %}
+
+{% block content %}
+<div class="main">
+    <h2>✅ To-Do List</h2>
+
+    <form method="post" action="/todos">
+        <h3>Add New To-Do</h3>
+        <div class="form-group">
+            <label for="title">Task</label>
+            <input type="text" id="title" name="title" required placeholder="What needs to be done?">
+        </div>
+        <div class="form-group">
+            <label for="description">Description (optional)</label>
+            <textarea id="description" name="description" placeholder="More details..."></textarea>
+        </div>
+        <div class="form-group">
+            <label for="due_date">Due Date (optional)</label>
+            <input type="datetime-local" id="due_date" name="due_date">
+        </div>
+        <div class="form-group">
+            <label for="priority">Priority</label>
+            <select id="priority" name="priority">
+                <option value="0">Normal</option>
+                <option value="1">High</option>
+                <option value="2">Urgent</option>
+            </select>
+        </div>
+        <button type="submit" class="btn">Create To-Do</button>
+    </form>
+
+    <h3>Your To-Dos</h3>
+    {% if todos %}
+        <div>
+            {% set grouped = {} %}
+            {% for todo in todos %}
+                {% set status = todo.status %}
+                {% if status not in grouped %}
+                    {% set _ = grouped.update({status: []}) %}
+                {% endif %}
+                {% set _ = grouped[status].append(todo) %}
+            {% endfor %}
+
+            {% for status_group in ['pending', 'in_progress', 'completed', 'cancelled'] %}
+                {% if status_group in grouped %}
+                    <h4 style="margin-top: 1.5rem; color: #2c3e50;">
+                        {% if status_group == 'pending' %}⏳ Pending{% elif status_group == 'in_progress' %}⚙️ In Progress{% elif status_group == 'completed' %}✅ Completed{% elif status_group == 'cancelled' %}❌ Cancelled{% endif %}
+                    </h4>
+                    {% for todo in grouped[status_group] %}
+                        <div class="card">
+                            <div style="display: flex; justify-content: space-between; align-items: start;">
+                                <div style="flex: 1;">
+                                    <h4>
+                                        {% if todo.priority == 1 %}🔴{% elif todo.priority == 2 %}🚨{% endif %}
+                                        {{ todo.title }}
+                                    </h4>
+                                    {% if todo.description %}
+                                        <p style="color: #666; margin: 0.5rem 0;">{{ todo.description }}</p>
+                                    {% endif %}
+                                    {% if todo.due_date %}
+                                        <p style="font-size: 0.9rem; color: #999;">Due: {{ todo.due_date.strftime('%a, %b %d') }}</p>
+                                    {% endif %}
+                                </div>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    {% if todo.status != 'completed' %}
+                                        <button hx-patch="/todos/{{ todo.id }}" hx-vals='{"status": "completed"}' class="btn btn-small btn-success">Done</button>
+                                    {% endif %}
+                                    <button hx-delete="/todos/{{ todo.id }}" hx-confirm="Delete this to-do?" class="btn btn-small btn-danger">Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>No to-dos yet</p>
+            <p>Create one to get started!</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

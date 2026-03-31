@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping List - Family Meeting Manager{% endblock %}
+
+{% block content %}
+<div class="main">
+    <h2>🛒 Shared Shopping List</h2>
+
+    <form method="post" action="/shopping">
+        <h3>Add Item</h3>
+        <div class="form-group">
+            <label for="item">Item Name</label>
+            <input type="text" id="item" name="item" required placeholder="e.g., Milk, Bread, Chicken">
+        </div>
+        <div class="form-group">
+            <label for="quantity">Quantity (optional)</label>
+            <input type="text" id="quantity" name="quantity" placeholder="e.g., 2 lbs, 1 box, 6 pack">
+        </div>
+        <div class="form-group">
+            <label for="category">Category (optional)</label>
+            <select id="category" name="category">
+                <option value="">Uncategorized</option>
+                <option value="produce">Produce</option>
+                <option value="dairy">Dairy</option>
+                <option value="meat">Meat</option>
+                <option value="frozen">Frozen</option>
+                <option value="pantry">Pantry</option>
+                <option value="household">Household</option>
+                <option value="other">Other</option>
+            </select>
+        </div>
+        <button type="submit" class="btn">Add to List</button>
+    </form>
+
+    <h3>Items to Buy</h3>
+    {% if items %}
+        <div>
+            {% set unpurchased = [item for item in items if not item.is_purchased] %}
+            {% if unpurchased %}
+                {% for item in unpurchased %}
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div style="flex: 1;">
+                                <h4>{{ item.item }}</h4>
+                                {% if item.quantity %}<p style="color: #666;">Qty: {{ item.quantity }}</p>{% endif %}
+                                {% if item.category %}<p style="font-size: 0.85rem; color: #999;">📂 {{ item.category|title }}</p>{% endif %}
+                                <p style="font-size: 0.85rem; color: #bbb;">Added by {{ item.added_by_user.name }}</p>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem; flex-shrink: 0;">
+                                <button hx-patch="/shopping/{{ item.id }}" hx-vals='{"is_purchased": true}' class="btn btn-small btn-success">✓ Got It</button>
+                                <button hx-delete="/shopping/{{ item.id }}" hx-confirm="Remove this item?" class="btn btn-small btn-danger">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <p>✨ All items purchased!</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <h3 style="margin-top: 2rem;">Recently Purchased</h3>
+        {% set purchased = [item for item in items if item.is_purchased] %}
+        {% if purchased %}
+            <div>
+                {% for item in purchased %}
+                    <div class="card" style="opacity: 0.7;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div style="flex: 1;">
+                                <h4 style="text-decoration: line-through;">{{ item.item }}</h4>
+                                {% if item.quantity %}<p style="color: #999;">Qty: {{ item.quantity }}</p>{% endif %}
+                                <p style="font-size: 0.85rem; color: #bbb;">✓ Purchased by {{ item.purchased_by_user.name if item.purchased_by_user else 'Unknown' }}</p>
+                            </div>
+                            <button hx-patch="/shopping/{{ item.id }}" hx-vals='{"is_purchased": false}' class="btn btn-small">Undo</button>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="empty-state">
+            <p>Nothing on the list yet</p>
+            <p>Start adding items to your shared shopping list!</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

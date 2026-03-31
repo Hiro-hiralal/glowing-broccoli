@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Meetings - Family Meeting Manager{% endblock %}
+
+{% block content %}
+<div class="main">
+    <h2>📅 Meetings</h2>
+
+    <form method="post" action="/meetings">
+        <h3>Schedule New Meeting</h3>
+        <div class="form-group">
+            <label for="title">Meeting Title</label>
+            <input type="text" id="title" name="title" required placeholder="e.g., Weekly Sync, Monthly Finances">
+        </div>
+        <div class="form-group">
+            <label for="scheduled_at">Date & Time</label>
+            <input type="datetime-local" id="scheduled_at" name="scheduled_at" required>
+        </div>
+        <div class="form-group">
+            <label for="duration_min">Duration (minutes)</label>
+            <input type="number" id="duration_min" name="duration_min" value="60" min="15" max="300">
+        </div>
+        <button type="submit" class="btn">Create Meeting</button>
+    </form>
+
+    <h3>Upcoming Meetings</h3>
+    {% if meetings %}
+        <div class="grid">
+            {% for meeting in meetings %}
+                <div class="card">
+                    <h4>{{ meeting.title }}</h4>
+                    <p>
+                        📍 {{ meeting.scheduled_at.strftime('%a, %b %d • %I:%M %p') }}<br>
+                        ⏱️ {{ meeting.duration_min }} min
+                    </p>
+                    <p style="color: #666; font-size: 0.9rem;">
+                        Status: <span class="badge badge-primary">{{ meeting.status }}</span>
+                    </p>
+                    <a href="/meetings/{{ meeting.id }}" class="btn btn-small">View & Edit</a>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>No meetings scheduled yet</p>
+            <p>Use the form above to create your first family meeting!</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}{{ meeting.title }} - Family Meeting Manager{% endblock %}
+
+{% block content %}
+<div class="main">
+    <h2>{{ meeting.title }}</h2>
+
+    <div class="card">
+        <h3>Meeting Details</h3>
+        <p><strong>Scheduled:</strong> {{ meeting.scheduled_at.strftime('%A, %B %d, %Y at %I:%M %p') }}</p>
+        <p><strong>Duration:</strong> {{ meeting.duration_min }} minutes</p>
+        <p><strong>Status:</strong> <span class="badge badge-primary">{{ meeting.status }}</span></p>
+
+        {% if meeting.notes %}
+            <div style="margin-top: 1rem; background: #f9f9f9; padding: 1rem; border-radius: 4px;">
+                <strong>Notes:</strong>
+                <p>{{ meeting.notes }}</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <h3>📝 Agenda Items</h3>
+    {% if agenda_items %}
+        <div>
+            {% for item in agenda_items %}
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                        <div>
+                            <h4>
+                                {% if item.priority == 1 %}🔴{% elif item.priority == 2 %}🚨{% endif %}
+                                {{ item.title }}
+                            </h4>
+                            {% if item.description %}
+                                <p style="color: #666; margin: 0.5rem 0;">{{ item.description }}</p>
+                            {% endif %}
+                            <p style="font-size: 0.85rem; color: #999;">
+                                Category: <span class="badge badge-info">{{ item.category }}</span>
+                                Added by: {{ item.added_by_user.name }}
+                            </p>
+                        </div>
+                        <div>
+                            {% if not item.is_resolved %}
+                                <form method="post" style="margin: 0;">
+                                    <button type="submit" hx-patch="/agenda/{{ item.id }}" hx-vals='{"is_resolved": true}' class="btn btn-small btn-success">Mark Done</button>
+                                </form>
+                            {% else %}
+                                <span class="badge badge-success">✓ Resolved</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>No agenda items yet</p>
+        </div>
+    {% endif %}
+
+    <form method="post" action="/agenda/{{ meeting.id }}">
+        <h3 style="margin-top: 2rem;">Add Agenda Item</h3>
+        <div class="form-group">
+            <label for="title">Item Title</label>
+            <input type="text" id="title" name="title" required placeholder="What needs to be discussed?">
+        </div>
+        <div class="form-group">
+            <label for="description">Description (optional)</label>
+            <textarea id="description" name="description" placeholder="Add more details..."></textarea>
+        </div>
+        <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" name="category">
+                <option value="discuss">Discuss</option>
+                <option value="decide">Decide</option>
+                <option value="inform">Inform</option>
+                <option value="prepare">Prepare</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="priority">Priority</label>
+            <select id="priority" name="priority">
+                <option value="0">Normal</option>
+                <option value="1">High</option>
+                <option value="2">Urgent</option>
+            </select>
+        </div>
+        <button type="submit" class="btn">Add Item</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Family Meeting Manager{% endblock %}
+
+{% block content %}
+<div class="main">
+    <h2>Welcome, {{ current_user.name }}! 👋</h2>
+
+    <div class="grid">
+        <!-- Next Meeting -->
+        <div class="card">
+            <h3>📅 Next Meeting</h3>
+            {% if next_meeting %}
+                <p><strong>{{ next_meeting.title }}</strong></p>
+                <p>{{ next_meeting.scheduled_at.strftime('%A, %B %d at %I:%M %p') }}</p>
+                <p>Duration: {{ next_meeting.duration_min }} minutes</p>
+                <a href="/meetings/{{ next_meeting.id }}" class="btn btn-small">View Details</a>
+            {% else %}
+                <p style="color: #666;">No upcoming meetings scheduled</p>
+                <a href="/meetings" class="btn btn-small">Schedule a Meeting</a>
+            {% endif %}
+        </div>
+
+        <!-- Pending To-Dos -->
+        <div class="card">
+            <h3>✅ Pending To-Dos</h3>
+            {% if pending_todos %}
+                <ul style="list-style: none; padding: 0;">
+                    {% for todo in pending_todos %}
+                        <li style="padding: 0.5rem 0; border-bottom: 1px solid #eee;">
+                            <input type="checkbox" id="todo-{{ todo.id }}" hx-patch="/todos/{{ todo.id }}" hx-vals='{"status": "completed"}'>
+                            <label for="todo-{{ todo.id }}" style="display: inline; margin: 0;">{{ todo.title }}</label>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p style="color: #666;">No pending to-dos</p>
+            {% endif %}
+            <a href="/todos" class="btn btn-small" style="margin-top: 1rem;">View All</a>
+        </div>
+
+        <!-- Shopping List -->
+        <div class="card">
+            <h3>🛒 Shopping List</h3>
+            {% if shopping_items %}
+                <ul style="list-style: none; padding: 0;">
+                    {% for item in shopping_items %}
+                        <li style="padding: 0.5rem 0; border-bottom: 1px solid #eee;">
+                            <input type="checkbox" id="shop-{{ item.id }}" {% if item.is_purchased %}checked{% endif %} hx-patch="/shopping/{{ item.id }}" hx-vals='{"is_purchased": {% if item.is_purchased %}false{% else %}true{% endif %}}'>
+                            <label for="shop-{{ item.id }}" style="display: inline; margin: 0;">{{ item.item }}{% if item.quantity %} ({{ item.quantity }}){% endif %}</label>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p style="color: #666;">No items to buy</p>
+            {% endif %}
+            <a href="/shopping" class="btn btn-small" style="margin-top: 1rem;">Manage List</a>
+        </div>
+    </div>
+
+    <div style="margin-top: 2rem; background: #f0f8ff; padding: 1.5rem; border-radius: 6px;">
+        <h3>📱 SMS Quick Tips</h3>
+        <p>Text your family meeting number to quickly add items:</p>
+        <ul style="margin-left: 1.5rem;">
+            <li><code>agenda: Buy milk</code> - Add to next meeting agenda</li>
+            <li><code>todo: Call plumber</code> - Create a to-do item</li>
+            <li>Plain text also adds to agenda!</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
